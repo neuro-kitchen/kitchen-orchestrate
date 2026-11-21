@@ -1,0 +1,33 @@
+[package]
+name = "kitchen-shell"
+description = "The frame the neuro-kitchen apps share: one command registry for menus, search, keys and agents; the view container; title, menu and status bars; Settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+# Published on crates.io: apps that publish their own crates depend on it from there
+publish = true
+repository = "https://github.com/neuro-kitchen/kitchen"
+homepage = "https://github.com/neuro-kitchen/kitchen"
+readme = "README.md"
+keywords = ["gui", "gpui", "commands", "app-shell", "agents"]
+categories = ["gui"]
+
+[dependencies]
+web-time.workspace = true
+gpui-kit.workspace = true
+kitchen-ui.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+toml_edit.workspace = true
+
+[dev-dependencies]
+# Headless UI tests (`#[gpui_kit::test]`)
+gpui-kit = { workspace = true, features = ["test-support"] }
+
+[[example]]
+name = "shell-gallery"
+path = "examples/gallery/main.rs"
