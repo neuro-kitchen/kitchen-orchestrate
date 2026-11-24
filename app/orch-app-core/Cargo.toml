@@ -13,10 +13,6 @@ default = []
 
 [dependencies]
 orch-core.workspace = true
-# Generic formats; domain formats come from plugins
-orch-io.workspace = true
-# Pipeline operations; domain operations come from plugins
-orch-pipeline = { workspace = true, features = ["run"] }
 # The session document, its commands and undo
 orch-session.workspace = true
 # GPUI (pinned in the workspace) and the shared UI of the neuro-kitchen apps: kitchen-ui (tokens,

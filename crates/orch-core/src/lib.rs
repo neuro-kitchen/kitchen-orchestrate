@@ -5,7 +5,7 @@
 //! - [`init`]: called first by every front end (CLI, app, Python module, web worker).
 //!
 //! Keep it small: a concept belongs here only when every layer above needs it. Domain concepts go
-//! to `orch-runner`, formats to `orch-io` (ARCHITECTURE.md).
+//! to `orch-runner`, where artifacts live to `orch-store` (ARCHITECTURE.md).
 
 mod error;
 mod shape;

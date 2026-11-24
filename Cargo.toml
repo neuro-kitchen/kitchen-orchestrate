@@ -6,22 +6,13 @@ members = [
     # Library
     "crates/orch",
     "crates/orch-core",
-    "crates/orch-io",
-    "crates/orch-ops",
     # Pipeline engine and the session document (what the app, the command line and an agent edit)
     "engine/orch-pipeline",
     "engine/orch-session",
-    # The engine in a browser worker (WebAssembly; empty on other targets)
-    "engine/orch-engine-web",
     # The domain
     "runner/orch-runner",
     # Upstream code under its own licence: one crate per upstream project (third_party/README.md)
     # "third_party/<upstream>",
-    # The project's catalog of published artifacts (downloads: kitchen-hub)
-    "hub/orch-hub",
-    # Serving and viewing (transport: kitchen-net)
-    "serve/orch-stream",
-    "serve/orch-view",
     # Front ends
     "app/orch-cli",
     "app/orch-mcp",
@@ -51,14 +42,9 @@ readme = "README.md"
 # ---- Workspace crates (path + version: publishable) ----
 orch = { path = "crates/orch", version = "0.0.1" }
 orch-core = { path = "crates/orch-core", version = "0.0.1", default-features = false }
-orch-io = { path = "crates/orch-io", version = "0.0.1", default-features = false }
-orch-ops = { path = "crates/orch-ops", version = "0.0.1", default-features = false }
 orch-pipeline = { path = "engine/orch-pipeline", version = "0.0.1", default-features = false }
 orch-session = { path = "engine/orch-session", version = "0.0.1", default-features = false }
 orch-runner = { path = "runner/orch-runner", version = "0.0.1", default-features = false }
-orch-hub = { path = "hub/orch-hub", version = "0.0.1" }
-orch-stream = { path = "serve/orch-stream", version = "0.0.1", default-features = false }
-orch-view = { path = "serve/orch-view", version = "0.0.1", default-features = false }
 orch-mcp = { path = "app/orch-mcp", version = "0.0.1" }
 orch-app-core = { path = "app/orch-app-core", version = "0.0.1", default-features = false }
 orch-app-runner = { path = "plugins/app/orch-app-runner", version = "0.0.1", default-features = false }
@@ -73,8 +59,7 @@ kitchen-ui = "0.0.8"
 kitchen-shell = "0.0.8"
 # In kitchen, not yet on crates.io: kitchen-net (a server's certificate authority, pairing with a
 # short code, TLS for QUIC: branch feat/network) and kitchen-hub (verified downloads and the model
-# cache). Turn them on with the first server or download; until then orch-stream and orch-hub
-# carry only the project's own part.
+# cache). Turn them on with the first server or download.
 # kitchen-net = "0.0.8"
 # kitchen-hub = "0.0.8"
 # kitchen-table = "0.0.1"
@@ -126,7 +111,7 @@ js-sys = "0.3"
 web-sys = "0.3"
 web-time = "1.1.0"
 
-# ---- Downloads (until orch-hub moves onto kitchen-hub) ----
+# ---- Downloads, hashes, folders ----
 ureq = "3.5.1"
 sha2 = "0.11.1"
 hex = "0.4.3"

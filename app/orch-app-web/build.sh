@@ -5,9 +5,6 @@
 #               before anything large is downloaded, then starts the app
 #   mt/         the app, threaded: drawing on web workers. Needs the page cross-origin isolated
 #               (`orch serve --web` sends the headers; elsewhere isolate-sw.js adds them)
-#   engine/     the engine (orch-engine-web) for a page that runs alone (GitHub Pages): a
-#               single-thread module in a worker of its own, which owns WebGPU, reads the files
-#               the user picked and runs a view's ops; a page `orch serve` served does not use it
 #   isolate-sw.js  the service worker that isolates the page where the host cannot
 #
 # Each .wasm and .js is also written Brotli-compressed (.br), which `orch serve` sends to
@@ -17,8 +14,7 @@
 # platform needs nightly, and threads need -Z build-std), wasm-bindgen-cli of the version in
 # Cargo.lock, wasm-opt (binaryen) and brotli.
 #
-#   app/orch-app-web/build.sh            the app and the engine (GitHub Pages)
-#   app/orch-app-web/build.sh mt         the app only (the container's: its server computes)
+#   app/orch-app-web/build.sh            the app
 set -euo pipefail
 
 # zarrs' zstd and Blosc codecs are C, compiled for wasm32 by clang (no C library is needed at run
@@ -79,13 +75,6 @@ if [ "$WHICH" = all ] || [ "$WHICH" = mt ]; then
         -Z build-std=std,panic_abort -- \
         -C link-arg=--shared-memory -C link-arg=--import-memory -C link-arg=--max-memory=4294967296 \
         -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align -C link-arg=--export=__tls_base
-fi
-if [ "$WHICH" = all ] || [ "$WHICH" = engine ]; then
-    # Single thread (a WebGPU device belongs to one thread), wgpu only
-    export CARGO_TARGET_DIR="$target/web-engine"
-    RUSTFLAGS='-C target-feature=+simd128' \
-    build engine orch_engine_web rustup run "$TOOLCHAIN" cargo build -p orch-engine-web --lib --target wasm32-unknown-unknown --release
-    cp "$root/engine/orch-engine-web/engine-worker.js" "$dist/engine/"
 fi
 compress
 echo "Built into $dist (serve it: orch serve --web $dist)"

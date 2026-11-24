@@ -3,8 +3,6 @@
 //! the same way by the app, the CLI (`orch run spec.toml`), Python and an agent.
 
 mod error;
-#[cfg(feature = "run")]
-pub mod run;
 pub mod spec;
 
 pub use error::{PipelineError, PipelineResult};

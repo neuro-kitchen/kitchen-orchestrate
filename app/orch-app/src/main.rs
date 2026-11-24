@@ -12,7 +12,11 @@ use orch_app_core::workbench::Workbench;
 use orch_session::Document;
 
 #[derive(Parser, Debug)]
-#[command(name = "orch-app", version, about = "The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance")]
+#[command(
+    name = "orch-app",
+    version,
+    about = "The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance"
+)]
 struct Args {
     /// A session to open (.json); without it, a new one
     session: Option<PathBuf>,
@@ -42,7 +46,10 @@ fn main() -> Result<()> {
         // One main window: closing it ends the app (Linux / Windows convention)
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         let options = WindowOptions {
-            titlebar: Some(TitlebarOptions { title: Some("kitchen-orchestrate".into()), ..TitleBar::title_bar_options() }),
+            titlebar: Some(TitlebarOptions {
+                title: Some("kitchen-orchestrate".into()),
+                ..TitleBar::title_bar_options()
+            }),
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1200.), px(800.)), cx))),
             window_min_size: Some(size(px(640.), px(480.))),
             app_id: Some("org.neuro-kitchen.orch-app".into()),

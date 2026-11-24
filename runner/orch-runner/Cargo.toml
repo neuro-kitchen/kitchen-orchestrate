@@ -1,6 +1,6 @@
 [package]
 name = "orch-runner"
-description = "orch runner: the domain, on the generic library (its formats, operations and pipeline nodes)"
+description = "orch runner: the worker that runs tools headless and commits their outputs with provenance"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,14 +8,8 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[features]
-default = ["run"]
-# Its pipeline operations (on a device); off for crates that only read its formats
-run = ["orch-pipeline/run"]
-
 [dependencies]
 orch-core.workspace = true
-orch-io.workspace = true
-orch-pipeline = { workspace = true, default-features = false }
+orch-pipeline.workspace = true
 serde.workspace = true
 thiserror.workspace = true

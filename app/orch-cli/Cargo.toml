@@ -1,6 +1,6 @@
 [package]
 name = "orch-cli"
-description = "orch from the command line: pipelines, sessions, devices, and the agents' tools (MCP)"
+description = "orch from the command line: projects, pipelines, the worker, and the agents' tools (MCP)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,7 +17,7 @@ default = []
 
 [dependencies]
 orch.workspace = true
-orch-runner = { workspace = true, features = ["run"] }
+orch-runner.workspace = true
 orch-mcp.workspace = true
 anyhow.workspace = true
 clap.workspace = true

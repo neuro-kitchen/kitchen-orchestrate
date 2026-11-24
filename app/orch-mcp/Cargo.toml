@@ -9,8 +9,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-orch-io.workspace = true
-orch-pipeline = { workspace = true, default-features = false }
+orch-pipeline.workspace = true
 orch-session.workspace = true
 # The MCP server (official Rust SDK): tools over stdio
 rmcp.workspace = true

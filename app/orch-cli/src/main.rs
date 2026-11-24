@@ -5,9 +5,12 @@ use clap::{Parser, Subcommand};
 use orch_cli::commands;
 
 #[derive(Parser, Debug)]
-#[command(name = "orch", version, about = "The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance")]
+#[command(
+    name = "orch",
+    version,
+    about = "The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance"
+)]
 struct Cli {
-
     /// Show debug logs
     #[arg(short, long, global = true)]
     verbose: bool,
@@ -18,10 +21,8 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Command {
-    /// What this build can do: version, formats, operations
+    /// What this build can do: version, document formats
     Doctor,
-    /// Run a pipeline spec (.toml or .json) over a file
-    Run(commands::run::RunArgs),
     /// Check a pipeline spec, or print its JSON Schema
     Spec(commands::spec::SpecArgs),
     /// Create, show or change a session document
@@ -38,7 +39,6 @@ fn main() {
 
     let result = match cli.command {
         Command::Doctor => commands::doctor::run(),
-        Command::Run(args) => commands::run::run(args),
         Command::Spec(args) => commands::spec::run(args),
         Command::Session(args) => commands::session::run(args),
         Command::Mcp => commands::mcp(),

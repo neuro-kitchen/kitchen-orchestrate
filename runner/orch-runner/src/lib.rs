@@ -1,27 +1,6 @@
-//! orch runner: what makes orch more than generic processing.
+//! orch runner: the worker that runs tools. It takes a queued run from the database, starts the
+//! tool as a headless process (kitchen-tool), commits what it wrote to the store with its
+//! provenance, and reports the run finished.
 //!
-//! The domain is built on the layers below (core, library, engine) and reaches the front ends only
-//! through registration points, never by them naming its types:
-//!
-//! | Front end | Registration point | Here |
-//! |---|---|---|
-//! | formats (every front end) | `orch_io::Formats::register_first` | [`register_formats`] |
-//! | pipelines (every front end) | `orch_pipeline::run::Registry::register` | [`register_ops`] |
-//! | the app | `orch_app_core::AppPlugin` | `plugins/app/orch-app-runner` |
-//! | Python | a submodule of the one extension | `bindings/python/orch-py-runner` |
-//!
-//! Domain types that grew into `orch-core` in earlier projects (recordings and time in
-//! dsp-kitchen) belong here.
-
-use orch_io::Formats;
-
-/// Adds the domain's file formats, before the generic ones (they are more specific).
-pub fn register_formats(_formats: &mut Formats) {
-    // formats.register_first(Box::new(MyFormat));
-}
-
-/// Adds the domain's pipeline operations.
-#[cfg(feature = "run")]
-pub fn register_ops(_registry: &mut orch_pipeline::run::Registry) {
-    // registry.register("my_op", run_my_op);
-}
+//! The front ends reach it only through `orch worker` (the CLI) and the container image; the app
+//! shows the runs it records, never its types.

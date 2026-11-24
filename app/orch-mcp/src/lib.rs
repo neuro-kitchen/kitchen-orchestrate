@@ -128,11 +128,6 @@ impl Tools {
         }
     }
 
-    #[tool(description = "The file formats sources can be read from.", annotations(read_only_hint = true))]
-    async fn list_formats(&self) -> CallToolResult {
-        ok(orch_io::Formats::builtin().names().join(", "))
-    }
-
     #[tool(description = "Writes the session to a .json file (the app and `orch session` read it).")]
     async fn save_session(&self, Parameters(a): Parameters<PathArg>) -> CallToolResult {
         let path = PathBuf::from(&a.path);

@@ -73,8 +73,7 @@ if ("WebTransport" in window) {
 //   would crawl whatever the app does): then the page says how to turn the GPU on.
 // - Threads: the page must be cross-origin isolated (`orch serve --web` serves it so; on
 //   GitHub Pages a service worker of this page adds the headers, after one reload).
-// - Computing: on a server (`orch serve`), or in the engine worker the app starts when no
-//   server served it (WebGPU; views only without it).
+// - Computing: never here; the page shows what the orchestrator's server knows.
 // - `?gpu=webgl` / `?gpu=webgpu` force the drawing backend (for measuring only).
 // A project's place (or a `.zarr`) picked with the File System Access API (Chrome, Edge): the
 // browser asks "Let site view files?", which is what happens (the files stay on the computer;

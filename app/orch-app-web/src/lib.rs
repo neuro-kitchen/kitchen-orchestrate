@@ -2,8 +2,8 @@
 //! `orch-app-core`, the same as the desktop's.
 //!
 //! Built by `build.sh` (nightly: gpui's web platform needs it) into `dist/`: `index.html` (a
-//! loader that checks the browser before anything large is downloaded), `mt/` (the app, threaded)
-//! and `engine/` (`orch-engine-web`, which computes on the browser's GPU in a worker of its own).
+//! loader that checks the browser before anything large is downloaded) and `mt/` (the app,
+//! threaded). The orchestrator computes nothing in the browser: it shows what the server knows.
 #![cfg(target_family = "wasm")]
 
 use std::sync::Arc;
@@ -73,7 +73,10 @@ pub fn start() {
         gpui_kit::init(cx);
         gpui_kit::component::Theme::global_mut(cx).font_family = FONT.into();
         let options = WindowOptions {
-            titlebar: Some(TitlebarOptions { title: Some("kitchen-orchestrate".into()), ..TitleBar::title_bar_options() }),
+            titlebar: Some(TitlebarOptions {
+                title: Some("kitchen-orchestrate".into()),
+                ..TitleBar::title_bar_options()
+            }),
             ..Default::default()
         };
         gpui_kit::open_window(options, cx, |window, cx| {

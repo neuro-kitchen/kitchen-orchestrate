@@ -23,7 +23,7 @@ version = "0.2.0"
 [build]
 # Built by their own tools, not by `cargo build --workspace`: the Python extension (maturin),
 # the browser builds (wasm32, build.sh), the desktop app (its own job: system GUI libraries)
-exclude = ["orch-py", "orch-app", "orch-app-web", "orch-engine-web"]
+exclude = ["orch-py", "orch-app", "orch-app-web"]
 # The one development profile (see Cargo.toml): every build and test uses it
 profile = "validate"
 
@@ -37,13 +37,13 @@ crates = ["orch-core"]
 
 [[layers]]
 name = "library"
-# Kernels and formats; verified downloads
-crates = ["orch-ops", "orch-io", "orch-hub"]
+# Where artifacts live (files) and what is known about them (the database)
+crates = []
 
 [[layers]]
 name = "engine"
-# The pipeline, the session document, views of the data
-crates = ["orch-pipeline", "orch-session", "orch-view"]
+# Pipelines of tools and their planner; the session document
+crates = ["orch-pipeline", "orch-session"]
 
 [[layers]]
 name = "domain"
@@ -51,17 +51,13 @@ crates = ["orch-runner"]
 
 [[layers]]
 name = "facade"
-# One crate re-exporting the library for users (`orch::ops::…`)
+# One crate re-exporting the library for users (`orch::pipeline::…`)
 crates = ["orch"]
-
-[[layers]]
-name = "serve"
-crates = ["orch-stream"]
 
 [[layers]]
 name = "frontend-core"
 # What front ends share; app-core knows no domain (that arrives as a plugin)
-crates = ["orch-app-core", "orch-mcp", "orch-engine-web"]
+crates = ["orch-app-core", "orch-mcp"]
 
 [[layers]]
 name = "plugins"

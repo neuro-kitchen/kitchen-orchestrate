@@ -1,16 +1,8 @@
 import json
 
-import numpy as np
 import pytest
 
 import orch
-
-
-def test_scale_matches_numpy():
-    x = np.random.default_rng(0).standard_normal((3, 1001))
-    y = orch.ops.scale(x, factor=0.5, offset=-3.0)
-    assert y.shape == x.shape
-    np.testing.assert_allclose(y, x * 0.5 - 3.0, rtol=1e-12)
 
 
 def test_pipeline_order_and_errors():

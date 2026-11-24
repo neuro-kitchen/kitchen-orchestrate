@@ -1,6 +1,6 @@
 [package]
 name = "orch-app-runner"
-description = "runner in the orch app: its formats, operations and panels, as an AppPlugin"
+description = "runner in the orch app: its panels, as an AppPlugin"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,8 +10,6 @@ repository.workspace = true
 
 [dependencies]
 orch-app-core.workspace = true
-orch-runner = { workspace = true, features = ["run"] }
-orch-io.workspace = true
-orch-pipeline = { workspace = true, features = ["run"] }
+orch-runner.workspace = true
 orch-session.workspace = true
 gpui-kit.workspace = true

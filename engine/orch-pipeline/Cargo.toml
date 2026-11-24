@@ -8,13 +8,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[features]
-default = ["run"]
-# Running a spec; off for crates that only read and edit specs (the session document)
-run = ["dep:orch-ops"]
-
 [dependencies]
-orch-ops = { workspace = true, optional = true }
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
