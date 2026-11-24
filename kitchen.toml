@@ -37,8 +37,9 @@ crates = ["orch-core"]
 
 [[layers]]
 name = "library"
-# Where artifacts live (files) and what is known about them (the database)
-crates = ["orch-store", "orch-db"]
+# Where artifacts live (files), what is known about them (the database), folders watched for new
+# data
+crates = ["orch-store", "orch-db", "orch-watch"]
 
 [[layers]]
 name = "engine"

@@ -1,0 +1,12 @@
+[package]
+name = "orch-watch"
+description = "Folders orch watches for new data: files and stores taken once they stop changing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+orch-store.workspace = true

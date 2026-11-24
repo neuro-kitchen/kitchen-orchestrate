@@ -8,6 +8,7 @@ members = [
     "crates/orch-core",
     "crates/orch-store",
     "crates/orch-db",
+    "crates/orch-watch",
     # Pipeline engine and the session document (what the app, the command line and an agent edit)
     "engine/orch-pipeline",
     "engine/orch-session",
@@ -46,6 +47,7 @@ orch = { path = "crates/orch", version = "0.0.1" }
 orch-core = { path = "crates/orch-core", version = "0.0.1", default-features = false }
 orch-store = { path = "crates/orch-store", version = "0.0.1" }
 orch-db = { path = "crates/orch-db", version = "0.0.1" }
+orch-watch = { path = "crates/orch-watch", version = "0.0.1" }
 orch-pipeline = { path = "engine/orch-pipeline", version = "0.0.1", default-features = false }
 orch-session = { path = "engine/orch-session", version = "0.0.1", default-features = false }
 orch-runner = { path = "runner/orch-runner", version = "0.0.1", default-features = false }
