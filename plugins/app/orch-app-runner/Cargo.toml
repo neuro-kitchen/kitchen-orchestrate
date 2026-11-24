@@ -10,6 +10,5 @@ repository.workspace = true
 
 [dependencies]
 orch-app-core.workspace = true
-orch-runner.workspace = true
 orch-session.workspace = true
 gpui-kit.workspace = true

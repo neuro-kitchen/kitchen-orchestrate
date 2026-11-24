@@ -10,6 +10,5 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-orch-runner.workspace = true
 pyo3.workspace = true
 pyo3-stub-gen.workspace = true
