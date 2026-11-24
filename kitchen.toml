@@ -38,7 +38,7 @@ crates = ["orch-core"]
 [[layers]]
 name = "library"
 # Where artifacts live (files) and what is known about them (the database)
-crates = ["orch-store"]
+crates = ["orch-store", "orch-db"]
 
 [[layers]]
 name = "engine"
@@ -80,6 +80,8 @@ crates = ["xtask"]
 # is preferred, but the kernel crates name it for `#[cube]`, so it is not listed here.
 forbidden = [
     { crate = "polars", use = "kitchen-table" },
+    # SQL stays in orch-db, so another database can replace Postgres behind the same calls
+    { crate = "sqlx", use = "orch-db", allowed_in = ["orch-db"] },
 ]
 # Crates under another licence (third_party/: an upstream's code). Only the crates listed in
 # `dependents` may depend on them: separate programs (plugins/cli/) that the front ends run as a

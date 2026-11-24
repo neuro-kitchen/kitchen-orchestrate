@@ -7,6 +7,7 @@ members = [
     "crates/orch",
     "crates/orch-core",
     "crates/orch-store",
+    "crates/orch-db",
     # Pipeline engine and the session document (what the app, the command line and an agent edit)
     "engine/orch-pipeline",
     "engine/orch-session",
@@ -44,6 +45,7 @@ readme = "README.md"
 orch = { path = "crates/orch", version = "0.0.1" }
 orch-core = { path = "crates/orch-core", version = "0.0.1", default-features = false }
 orch-store = { path = "crates/orch-store", version = "0.0.1" }
+orch-db = { path = "crates/orch-db", version = "0.0.1" }
 orch-pipeline = { path = "engine/orch-pipeline", version = "0.0.1", default-features = false }
 orch-session = { path = "engine/orch-session", version = "0.0.1", default-features = false }
 orch-runner = { path = "runner/orch-runner", version = "0.0.1", default-features = false }
@@ -123,6 +125,10 @@ ureq = "3.5.1"
 sha2 = "0.11.1"
 hex = "0.4.3"
 dirs = "7.0.0"
+
+# ---- State: Postgres (orch-db only). Queries are checked at run time, so building needs no
+# database; migrations are embedded ----
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "json", "migrate", "macros"] }
 
 # ---- Common ----
 serde = { version = "1.0.229", features = ["derive"] }
