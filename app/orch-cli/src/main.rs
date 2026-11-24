@@ -49,6 +49,8 @@ enum Command {
     Review(commands::show::ReviewArgs),
     /// Create, show or change a session document
     Session(commands::session::SessionArgs),
+    /// Serve a demo tool over the tool protocol (`orch tool add -- orch demo-tool`)
+    DemoTool,
     /// Serve the agents' tools (Model Context Protocol) over stdin/stdout
     Mcp,
 }
@@ -74,6 +76,7 @@ fn main() {
         Command::Artifacts(args) => commands::show::artifacts(args),
         Command::Review(args) => commands::show::review(args),
         Command::Session(args) => commands::session::run(args),
+        Command::DemoTool => Ok(orch::core::tool::serve_stdio(&orch_runner::demo::DemoTool)?),
         Command::Mcp => commands::mcp(),
     };
     let status = match result {
