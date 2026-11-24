@@ -1,0 +1,13 @@
+[package]
+name = "orch-store"
+description = "Where orch keeps artifacts: a local folder that never changes what it holds, a staging folder per run, commits by content id"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+orch-core.workspace = true
+thiserror.workspace = true

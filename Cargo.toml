@@ -6,10 +6,11 @@ members = [
     # Library
     "crates/orch",
     "crates/orch-core",
+    "crates/orch-store",
     # Pipeline engine and the session document (what the app, the command line and an agent edit)
     "engine/orch-pipeline",
     "engine/orch-session",
-    # The domain
+    # The domain: the worker that runs tools, and what starts their runs
     "runner/orch-runner",
     # Upstream code under its own licence: one crate per upstream project (third_party/README.md)
     # "third_party/<upstream>",
@@ -42,6 +43,7 @@ readme = "README.md"
 # ---- Workspace crates (path + version: publishable) ----
 orch = { path = "crates/orch", version = "0.0.1" }
 orch-core = { path = "crates/orch-core", version = "0.0.1", default-features = false }
+orch-store = { path = "crates/orch-store", version = "0.0.1" }
 orch-pipeline = { path = "engine/orch-pipeline", version = "0.0.1", default-features = false }
 orch-session = { path = "engine/orch-session", version = "0.0.1", default-features = false }
 orch-runner = { path = "runner/orch-runner", version = "0.0.1", default-features = false }
