@@ -1,34 +1,55 @@
 #!/usr/bin/env bash
-# Builds the image and checks it: the binary starts, says what it can do, and runs a pipeline.
+# Builds the image, starts orch with Postgres (compose.yaml), and runs a chain end to end with the
+# demo tool: a file dropped in a watched folder is fingerprinted, the fingerprint turned into a
+# note, both committed to the store with their provenance.
 # Usage: deploy/smoke-test.sh [podman|docker]
 set -euo pipefail
 engine="${1:-podman}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-image="orch-smoke"
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+data="$(mktemp -d)"
+export ORCH_DATA="$data" POSTGRES_PASSWORD="smoke-$$"
+compose=("$engine" compose -p orch-smoke -f "$root/deploy/compose.yaml")
+trap '"${compose[@]}" down -v > /dev/null 2>&1 || true; rm -rf "$data"' EXIT
 
-"$engine" build -f "$root/deploy/Containerfile" --target base -t "$image" "$root"
-"$engine" run --rm "$image" --version
-"$engine" run --rm -e ORCH_RUNTIME=cpu "$image" doctor
+"$engine" build -f "$root/deploy/Containerfile" -t localhost/orch:latest "$root"
+mkdir -p "$data/incoming"
+chmod -R a+rwX "$data"
+"${compose[@]}" up -d
+orch() { "${compose[@]}" exec -T conductor orch "$@"; }
 
-# 2 × 4 values 0 … 7, scaled by 2 and shifted by 1
-python3 -c "import struct,sys; sys.stdout.buffer.write(struct.pack('<8f', *range(8)))" > "$work/in.f32"
-echo '{"dims": [2, 4]}' > "$work/in.f32.json"
-cat > "$work/spec.toml" <<'SPEC'
+for _ in $(seq 60); do orch project list > /dev/null 2>&1 && break; sleep 1; done
+orch project new smoke --description "deploy/smoke-test.sh"
+orch tool add -- orch demo-tool
+cat > "$data/demo.toml" <<'SPEC'
 schema_version = 1
 
-[[nodes]]
-id = "scaled"
-op = "scale"
-inputs = ["input"]
-params = { factor = 2.0, offset = 1.0 }
+[trigger]
+kind = "raw/bin"
+watch = { folder = "/data/incoming", pattern = "*.bin", stable_secs = 2 }
+
+[[steps]]
+id = "fingerprint"
+tool = "orch-demo"
+operation = "fingerprint"
+inputs = { data = "trigger" }
+
+[[steps]]
+id = "note"
+tool = "orch-demo"
+operation = "note"
+inputs = { summary = "fingerprint.summary" }
+recipe = { title = "Smoke test" }
 SPEC
-chmod -R a+rwX "$work"
-"$engine" run --rm -e ORCH_RUNTIME=cpu -v "$work:/data:Z" "$image" run spec.toml in.f32 -o out.f32
-python3 - "$work/out.f32" <<'CHECK'
-import struct, sys
-values = struct.unpack("<8f", open(sys.argv[1], "rb").read())
-assert values == tuple(2.0 * i + 1.0 for i in range(8)), values
-print("smoke test passed:", values)
-CHECK
+orch pipeline add smoke /data/demo.toml
+
+head -c 4096 /dev/urandom > "$data/incoming/recording.bin"
+for _ in $(seq 120); do
+    succeeded=$(orch runs list --project smoke --state succeeded | wc -l)
+    [ "$succeeded" -ge 2 ] && break
+    sleep 1
+done
+orch runs list --project smoke
+[ "$succeeded" -ge 2 ] || { echo "smoke test failed: $succeeded of 2 runs succeeded"; "${compose[@]}" logs; exit 1; }
+orch chains smoke | grep -q '"state":"done"' || { echo "smoke test failed: the chain is not done"; exit 1; }
+orch artifacts smoke --kind file/markdown | grep -q '"file/markdown"'
+echo "smoke test passed"

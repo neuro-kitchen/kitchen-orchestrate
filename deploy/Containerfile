@@ -1,11 +1,14 @@
-# The orch command line in a container, for batch runs:
+# orch in a container: one image for every role, chosen by the command (compose.yaml):
+#
+#   orch db migrate      once, before the others
+#   orch conduct         watches folders, plans chains
+#   orch worker          carries out runs; the tools it starts must be in its image (build one
+#                        FROM this, adding them) or reachable as commands
 #
 #   podman build -f deploy/Containerfile -t orch .
-#   podman run --rm -v ./data:/data orch doctor
-#   podman run --rm -v ./data:/data orch run spec.toml in.f32 -o out.f32
-# `orch serve` (sessions over the network, the web page) joins
-# with the server built on kitchen-net (kitchen branch feat/network), as dsp-kitchen's and lucem's
-# images do.
+#
+# Until kitchen-artifacts and kitchen-tool are on crates.io (kitchen branches feat/artifacts and
+# feat/tool), the build needs a kitchen checkout beside this one: see CONTRIBUTING.md.
 #
 # Base images pinned by digest: update RUST_DIGEST / DEBIAN_DIGEST deliberately.
 ARG RUST_VERSION=1.99
@@ -29,9 +32,10 @@ COPY --from=build /out/orch /usr/local/bin/
 RUN useradd --create-home --uid 10001 orch && install -d -o orch -g orch /data
 WORKDIR /data
 VOLUME /data
-# Compiled kernels and autotune decisions persist here (kitchen-compute `configure_runtime`)
-ENV XDG_CACHE_HOME=/home/orch/.cache XDG_RUNTIME_DIR=/tmp
-RUN install -d -o orch -g orch /home/orch/.cache
-VOLUME /home/orch/.cache
+# The store (ORCH_STORE): committed artifacts and the runs' staging folders, on one file system
+RUN install -d -o orch -g orch /store
+ENV ORCH_STORE=/store
+VOLUME /store
+USER orch
 ENTRYPOINT ["orch"]
 CMD ["doctor"]

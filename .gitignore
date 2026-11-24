@@ -179,3 +179,5 @@ tempCodeRunnerFile.py
 .orch-auth/
 # The release's binaries for the container image (--build-arg BINARIES=prebuilt)
 deploy/prebuilt/
+deploy/.env
+deploy/data/

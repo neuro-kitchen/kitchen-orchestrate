@@ -1,0 +1,63 @@
+# orch with its database: `podman compose -f deploy/compose.yaml up -d` (or docker compose).
+#
+#   postgres    the state (projects, tools, pipelines, artifacts, chains, runs)
+#   migrate     brings the schema to this version, then exits
+#   conductor   watches the pipelines' folders under /data and plans runs
+#   worker      carries out runs; scale with `--scale worker=4`
+#
+# The orch image comes first: `podman build -f deploy/Containerfile -t localhost/orch .`
+# Set POSTGRES_PASSWORD in deploy/.env (not committed) for anything but a try on one machine.
+
+x-orch: &orch
+  image: localhost/orch:latest
+  environment:
+    ORCH_DATABASE_URL: postgres://orch:${POSTGRES_PASSWORD:-orch}@postgres:5432/orch
+    ORCH_STORE: /store
+  volumes:
+    # Where instruments write (watched) and where the store keeps artifacts; one file system
+    # for the store, so a commit is a rename
+    - ${ORCH_DATA:-./data}:/data:Z
+    - store:/store:Z
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: orch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orch}
+      POSTGRES_DB: orch
+    volumes:
+      - postgres:/var/lib/postgresql/data:Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orch -d orch"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *orch
+    command: ["db", "migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  conductor:
+    <<: *orch
+    command: ["conduct"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *orch
+    command: ["worker", "--slots", "2"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres:
+  store:
