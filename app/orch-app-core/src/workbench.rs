@@ -47,9 +47,9 @@ impl Render for Workbench {
         let muted = cx.theme().muted_foreground;
         let document = self.session.document().clone();
         let summary = format!(
-            "{} sources · {} pipeline nodes · {} views",
+            "{} sources · {} pipeline steps · {} views",
             document.sources.len(),
-            document.pipeline.nodes.len(),
+            document.pipeline.steps.len(),
             document.views.len()
         );
         let panels: Vec<AnyElement> = plugins()

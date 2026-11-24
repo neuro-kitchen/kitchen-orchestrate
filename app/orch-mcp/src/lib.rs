@@ -68,7 +68,8 @@ pub struct PathArg {
 
 #[derive(Debug, Deserialize, JsonSchema)]
 pub struct SpecArg {
-    /// A pipeline spec as JSON: {"schema_version": 1, "nodes": [{"id", "op", "inputs", "params"}]}.
+    /// A pipeline spec as JSON: {"schema_version": 1, "trigger": {"kind"}, "steps": [{"id", "tool",
+    /// "operation", "inputs": {"<port>": "trigger" | "<step>.<port>"}, "recipe"}]}.
     pub spec: Value,
 }
 
@@ -114,7 +115,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "Checks a pipeline spec without running it: the order its nodes run in, or why it cannot run.",
+        description = "Checks a pipeline spec without running it: the order its steps run in, or why it cannot run (the tools are not checked here: orch pipeline add does).",
         annotations(read_only_hint = true)
     )]
     async fn check_pipeline(&self, Parameters(a): Parameters<SpecArg>) -> CallToolResult {

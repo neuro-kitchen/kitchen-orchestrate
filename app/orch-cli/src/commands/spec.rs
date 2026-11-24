@@ -21,7 +21,7 @@ pub fn run(args: SpecArgs) -> anyhow::Result<()> {
     let spec = read(&path)?;
     let order = spec.order()?;
     println!(
-        "{}: {} nodes, in order: {}",
+        "{}: {} steps, in order: {}",
         path.display(),
         order.len(),
         order.iter().map(|n| n.id.as_str()).collect::<Vec<_>>().join(" → ")

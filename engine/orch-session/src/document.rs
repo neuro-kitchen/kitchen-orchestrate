@@ -28,7 +28,7 @@ pub struct Document {
 pub struct ViewDoc {
     /// Unique in the session.
     pub id: String,
-    /// The pipeline node shown (`"input"`: the unprocessed data).
+    /// The pipeline step whose outputs it shows.
     pub node: String,
     /// What each app plugin keeps for this view, under the plugin's id: any JSON, versioned by the
     /// plugin itself. The core app never reads it.

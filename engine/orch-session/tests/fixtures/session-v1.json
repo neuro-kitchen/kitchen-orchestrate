@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "name": "fixture",
-  "sources": ["data/example.f32"],
+  "sources": ["/data/incoming/mouse1_g0_t0.imec0.ap.bin"],
   "pipeline": {
     "schema_version": 1,
-    "nodes": [{ "id": "calibrated", "op": "scale", "inputs": ["input"], "params": { "factor": 0.5 } }]
+    "trigger": { "kind": "raw/spikeglx" },
+    "steps": [{ "id": "convert", "tool": "neuro-convert", "operation": "convert", "inputs": { "recording": "trigger" } }]
   },
-  "views": [{ "id": "main", "node": "calibrated" }]
+  "views": [{ "id": "main", "node": "convert" }]
 }

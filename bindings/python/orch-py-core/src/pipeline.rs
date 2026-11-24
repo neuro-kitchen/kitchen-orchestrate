@@ -5,7 +5,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3_stub_gen::derive::gen_stub_pyfunction;
 
-/// The node ids of a pipeline spec (a JSON string) in the order they run; raises ValueError with
+/// The step ids of a pipeline spec (a JSON string) in the order they run; raises ValueError with
 /// the reason when it cannot run.
 #[gen_stub_pyfunction(module = "orch._native.pipeline")]
 #[pyfunction]
