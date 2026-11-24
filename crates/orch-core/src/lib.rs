@@ -1,17 +1,28 @@
-//! Core types of orch: what every other crate shares, and nothing domain-specific.
+//! Core types of orch: the model every other crate shares.
 //!
-//! - [`Shape`]: the base data's dimensions.
+//! - [`model`]: projects, registered tools, artifacts, chains and runs, as the database keeps them
+//!   and every front end shows them.
 //! - [`CoreError`] / [`CoreResult`]: the error every crate's own error wraps.
-//! - [`init`]: called first by every front end (CLI, app, Python module, web worker).
+//! - [`init`]: called first by every front end (CLI, app, Python module).
 //!
-//! Keep it small: a concept belongs here only when every layer above needs it. Domain concepts go
-//! to `orch-runner`, where artifacts live to `orch-store` (ARCHITECTURE.md).
+//! What a tool reads and writes, and how it is driven, comes from kitchen: artifact kinds,
+//! identity, provenance and run keys from `kitchen-artifacts` (re-exported as [`artifacts`]), the
+//! tool protocol from `kitchen-tool` (re-exported as [`tool`]). orch never knows what a spike or a
+//! cell is: it connects tools by the kinds they declare.
+//!
+//! Keep it small: a concept belongs here only when every layer above needs it. Where artifacts
+//! live goes to `orch-store`, what is known about them to `orch-db` (ARCHITECTURE.md).
 
 mod error;
-mod shape;
+pub mod model;
 
 pub use error::{CoreError, CoreResult};
-pub use shape::Shape;
+pub use kitchen_artifacts as artifacts;
+pub use kitchen_tool as tool;
+pub use model::{
+    ArtifactRecord, ChainRecord, ChainState, Location, Origin, Project, ReviewFlagRecord, RunInputRef, RunRecord,
+    RunState, ToolCommand, ToolEntry, check_name, now_unix,
+};
 
 /// The prefix of orch's environment variables (`ORCH_*`).
 pub const ENV_PREFIX: &str = "ORCH";

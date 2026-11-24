@@ -7,9 +7,12 @@ pub enum CoreError {
     /// A setting or argument that cannot work, said in words a user can act on.
     #[error("{0}")]
     InvalidConfig(String),
-    /// Two shapes that must agree do not.
-    #[error("shape mismatch: expected {expected:?}, got {got:?}")]
-    ShapeMismatch { expected: Vec<usize>, got: Vec<usize> },
+    /// A name that cannot be a project's, a pipeline's or a step's.
+    #[error("{what} name {name:?}: {why}")]
+    InvalidName { what: &'static str, name: String, why: &'static str },
+    /// A state stored as text that this version does not know.
+    #[error("unknown {what} {value:?}")]
+    UnknownState { what: &'static str, value: String },
 }
 
 pub type CoreResult<T> = Result<T, CoreError>;
