@@ -8,58 +8,80 @@ it as data, and `cargo xtask check-layers` checks it on every pull request.
 
 | Tier | Where | What |
 |---|---|---|
-| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), published crates | `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-hub` (verified downloads), `kitchen-compute` (runtime choice, device lifetime, launch geometry, autotune: branch `feat/compute`), `kitchen-net` (a server's certificate authority, pairing, TLS for QUIC: branch `feat/network`); planned: `kitchen-table` (Polars) |
-| The project | this repository | the data type, its kernels and formats, the pipeline and session document, the domain, the screens |
+| Shared infrastructure | [`neuro-kitchen/kitchen`](https://github.com/neuro-kitchen/kitchen), published crates | `kitchen-artifacts` (artifact kinds, content identity, provenance, run keys: branch `feat/artifacts`), `kitchen-tool` (the tool protocol: describe, validate, run: branch `feat/tool`), `kitchen-ui` + `kitchen-shell` (the app's widgets and frame), `kitchen-net` (a server's authority and pairing: branch `feat/network`) |
+| The project | this repository | the model, the store, the database, pipelines, the conductor and the worker, the front ends |
 
 A fix to infrastructure is made once, in kitchen, and every project picks it up with a version
-bump. A project never copies infrastructure code in. If it needs something kitchen lacks, add it
-to kitchen.
+bump. What every tool and orch must agree on (kinds, identity, provenance, the protocol) lives
+there, so a tool never depends on orch, and orch never on a tool.
 
 ## Layers
 
 Lowest first. A crate depends only on crates in its own layer or below.
 
 ```
-tools          xtask, orch-benchmarks
+tools          xtask
 frontends      orch-cli  orch-app  orch-app-web  orch-py (+ orch-py-core, orch-py-runner)
 plugins        orch-app-runner
-frontend-core  orch-app-core  orch-mcp  orch-engine-web
-serve          orch-stream
+frontend-core  orch-app-core  orch-mcp
 facade         orch
 domain         orch-runner
-engine         orch-pipeline  orch-session  orch-view
-library        orch-ops  orch-io  orch-hub
+engine         orch-pipeline  orch-session
+library        orch-store  orch-db  orch-watch
 core           orch-core
 ```
 
 ### What each layer owns
 
-- **core**: the project's base data type, its shape and units, and its error type. It provides
-  `init()`. **No domain concepts here.**
-  In dsp-kitchen, recordings, time and channel masks grew into `dspk-core`. They belong in the
-  domain crate, or in `orch-io` if they're a format concern.
-- **library**: operations (`orch-ops`), formats (`orch-io`) and the catalog of downloadable
-  artifacts (`orch-hub`).
-- **engine**: the pipeline (a graph of ops as data, run on any target), the **session document**
-  (what the app, the CLI and an agent all read and edit), and views (pyramids or envelopes for
-  display).
-- **domain**: what makes this project more than generic processing. It's built on the layers
-  below, and front ends reach it through plugins and registration points. Front ends never reach
-  into it directly.
-- **facade**: `orch` re-exports the library for users (`orch::ops::…`).
-- **serve**: network sessions. Who may connect (authority, pairing, TLS) is `kitchen-net`'s; the
-  project's messages live
-  here.
-- **frontend-core**: `orch-app-core` is the app **without a domain**. It defines `AppPlugin`,
-  and the domain arrives as a plugin (`plugins/app/orch-app-runner`). dsp-kitchen works this
-  way; lucem's app-core depended on its domain crate directly, which is what this rule prevents.
-  `orch-mcp` holds the agents' tools over the session document.
-- **frontends**: programs and extension modules. Each one calls `orch_core::init()` first,
-  registers its plugins, and holds no logic of its own beyond argument parsing and presentation.
+- **core**: the model: projects, tools, artifacts, chains, runs, review flags, as data (serde).
+  Kinds, identity and provenance come from kitchen-artifacts, the tool protocol from kitchen-tool;
+  both are re-exported. `init()`.
+- **library**: where artifacts live (`orch-store`), what is known about them and what is running
+  (`orch-db`, the only crate that speaks SQL), and folders watched for new data (`orch-watch`).
+- **engine**: pipelines (`orch-pipeline`: the spec, its validation against tool descriptions, the
+  planner, which is pure) and the session document front ends edit.
+- **domain**: `orch-runner`, where orch does its work: the conductor and the worker. Front ends
+  reach it only through its commands (`orch conduct`, `orch worker`); the app shows what it
+  records.
+- **facade**: `orch` re-exports the model, pipelines and sessions for users (`orch::pipeline::…`).
+  It leaves out the database, so the Python package does not link Postgres.
+- **frontend-core**: `orch-app-core` is the app without a domain (`AppPlugin`); `orch-mcp` holds
+  the agents' tools.
+- **frontends**: programs and extension modules. Each one calls `orch_core::init()` first and holds
+  no logic of its own beyond argument parsing and presentation.
+
+## How a chain runs
+
+```
+instrument writes  /data/incoming/rec.ap.bin
+        │  orch-watch: unchanged for stable_secs
+        ▼
+conductor  ingest: identify (sha256), record as external (size, mtime)       artifacts
+           open_chain(project, pipeline, artifact)   (unique: never twice)  chains
+           advance: planner → ready steps → run key → enqueue or reuse       runs (queued | reused)
+        │  NOTIFY orch_runs
+        ▼
+worker     claim (SKIP LOCKED, lease) → start the tool (kitchen-tool) → run into staging
+           heartbeat while it runs
+           identify outputs → commit to the store (rename) → provenance → seal
+           finish: outputs + review flags + succeeded, one transaction        run_outputs
+        │  NOTIFY orch_runs (succeeded)
+        ▼
+conductor  advance: the next steps, from the outputs … until done or failed
+```
+
+- **Idempotent.** A chain per (pipeline, artifact), one live run per step, artifacts by content:
+  repeating any step of the conductor changes nothing, so several conductors may run.
+- **Reuse.** A run key hashes the tool, version, image, operation, recipe, params and inputs by id.
+  A succeeded run with the same key gives its outputs instead of running again.
+- **Failure.** A worker that dies stops renewing its lease; the conductor's sweep queues the run
+  again. A tool that crashes is retried after a pause; a tool that refuses is not.
+- **Immutability.** The store's artifacts are named by content and read-only. External data is not
+  copied; a run refuses an input whose size or modification time changed since it was recorded.
 
 ### Folders are not layers
 
-Folders group crates by what they are: `serve/` holds both the stream and the view crate, and
+Folders group crates by what they are: `crates/` holds the core and the library, and
 `third_party/` holds every upstream crate. Layers are what may depend on what. `kitchen.toml`
 holds both mappings.
 
@@ -71,7 +93,8 @@ holds both mappings.
    `[rules] isolated`.
 2. **No upward dependencies.** Dev-dependencies are exempt, so a test may drive the pipeline.
 3. **No forbidden dependencies.** Polars only comes in through `kitchen-table`, so the whole
-   workspace has one feature set and one version.
+   workspace has one feature set and one version. sqlx only in `orch-db`, so another database
+   (an embedded one for a laptop) can come behind the same calls.
 4. **Isolated licences.** A crate under another licence (`third_party/`) may only be a dependency
    of the crates listed for it, which are separate programs that front ends run and never link.
    Every other crate carries the project licence.
@@ -84,8 +107,10 @@ holds both mappings.
 
 ## Contracts
 
-Three documents outlive the code that writes them: **the session document**, **the pipeline
-spec** and **the wire protocol**. Old files must keep opening. Each of them has:
+What outlives the code that writes it: **the pipeline spec**, **the session document**, **the
+database** and **provenance records**. The database has its migrations (`crates/orch-db/migrations`,
+applied in order by `orch db migrate`, never edited once released); provenance is versioned in
+kitchen-artifacts. The two documents each have:
 
 - a `SCHEMA_VERSION` constant, written into every file;
 - a `migrate.rs` that brings any older version up to the current one, one step at a time, with a
@@ -100,9 +125,8 @@ These are the lessons both projects learned:
 - **One build.** Everything uses `--profile validate`. Build and test only through
   `cargo xtask build` / `cargo xtask test`. Narrow tests by name (`cargo xtask test -- <module>::`),
   never with `-p`: a package subset resolves features differently and rebuilds.
-- **Every operation is tested against a reference:** a direct computation, or SciPy's /
-  statsmodels' results kept as fixtures. `cargo xtask new-op <name>` lays out an operation and its
-  test.
+- **Pure where it can be.** The planner, validation and the store are tested without a database;
+  the SQL is the thin part.
 - **One concept per module.**
 - **Every tunable value is a setting with a visible default:** a config field, or a Python keyword
   with its default in the signature. Never a constant buried in a function.

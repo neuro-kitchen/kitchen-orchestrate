@@ -16,6 +16,7 @@ orch is in early development (0.0.x): only the latest release receives fixes.
 
 ## Scope
 
-Of particular interest: the network sessions of `orch-stream` (QUIC + TLS, pairing), downloads
-through `orch-hub` (each verified by SHA-256), and the file parsers of `orch-io` reading
-untrusted files.
+Of particular interest: the commands orch starts (`orch tool add` registers a command line; whoever
+can write to the database can make workers run it), the paths tools report (a run's outputs must
+stay in its staging folder), the store's guarantee that committed artifacts never change, and the
+database's credentials (`ORCH_DATABASE_URL`).

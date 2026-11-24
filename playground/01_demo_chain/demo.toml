@@ -1,0 +1,20 @@
+# A file dropped in /data/incoming is fingerprinted (size, content id), and the fingerprint is
+# turned into a Markdown note. Both steps are operations of the demo tool (`orch demo-tool`).
+schema_version = 1
+
+[trigger]
+kind = "raw/bin"
+watch = { folder = "/data/incoming", pattern = "*.bin", stable_secs = 5 }
+
+[[steps]]
+id = "fingerprint"
+tool = "orch-demo"
+operation = "fingerprint"
+inputs = { data = "trigger" }
+
+[[steps]]
+id = "note"
+tool = "orch-demo"
+operation = "note"
+inputs = { summary = "fingerprint.summary" }
+recipe = { title = "What arrived" }

@@ -18,15 +18,15 @@ cd bindings/python && uv run --project ../.. maturin develop --profile validate 
 `cargo xtask build` and `cargo xtask test` (short forms: `cargo vb`, `cargo vt`) always use the
 same profile and features. Any other combination recompiles the dependencies from scratch. So:
 
-- **Narrow tests by name:** `cargo xtask test -- view:: budget::`. Never use `-p`, which takes
+- **Narrow tests by name:** `cargo xtask test -- plan:: store::`. Never use `-p`, which takes
   other features and rebuilds.
 
 ## Tests
 
-- Every operation is tested against a reference: a direct computation, or SciPy's / statsmodels'
-  results kept as fixtures.
-- A new operation: `cargo xtask new-op <name>` writes the operation and its test, and registers
-  them.
+- The planner, validation, the store, the watcher and the demo tool are tested without a database
+  (`cargo xtask test`).
+- What touches Postgres is checked end to end by `deploy/smoke-test.sh`: a chain with the demo
+  tool, in containers.
 
 ## Code
 
@@ -37,12 +37,15 @@ same profile and features. Any other combination recompiles the dependencies fro
 
 ## Working on kitchen at the same time
 
-The shared crates (`kitchen-ui`, `kitchen-shell`) come from crates.io. To use
-a local kitchen checkout, put a `.cargo/config.toml` in the folder that holds both checkouts.
-Cargo reads it from parent folders, so this repository's own committed config stays untouched:
+The shared crates come from crates.io, except `kitchen-artifacts` and `kitchen-tool`, which are
+not published yet (kitchen branches `feat/artifacts` and `feat/tool`). Build against a kitchen
+checkout: put a `.cargo/config.toml` in the folder that holds both checkouts. Cargo reads it from
+parent folders, so this repository's own committed config stays untouched:
 
 ```toml
 [patch.crates-io]
+kitchen-artifacts = { path = "kitchen/crates/kitchen-artifacts" }
+kitchen-tool = { path = "kitchen/crates/kitchen-tool" }
 kitchen-ui = { path = "kitchen/crates/kitchen-ui" }
 kitchen-shell = { path = "kitchen/crates/kitchen-shell" }
 ```

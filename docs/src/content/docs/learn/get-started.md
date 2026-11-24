@@ -1,15 +1,18 @@
 ---
 title: Get started
-description: Install orch, run a first operation.
+description: Start orch with Postgres, register a tool, add a pipeline, watch it run.
 ---
+
 ```bash
-pip install orch
-orch doctor           # what this build can do: formats, operations
+podman build -f deploy/Containerfile -t localhost/orch:latest .
+podman compose -f deploy/compose.yaml up -d      # Postgres, migrations, the conductor, a worker
+alias orch='podman compose -f deploy/compose.yaml exec -T conductor orch'
+
+orch project new demo
+orch tool add -- orch demo-tool                  # any tool answering `tool serve`
+orch pipeline add demo /data/demo.toml           # wiring checked against the tools
+orch runs list --project demo                    # as files arrive in the watched folder
 ```
 
-```python
-import numpy as np
-import orch
-
-y = orch.ops.scale(np.arange(8.0), factor=0.5, offset=-1.0)
-```
+The [demo chain lesson](https://github.com/neuro-kitchen/kitchen-orchestrate/tree/main/playground/01_demo_chain)
+walks through it: reuse by run key, review flags, a worker stopped mid-run.
