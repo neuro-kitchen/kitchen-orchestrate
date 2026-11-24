@@ -1,0 +1,19 @@
+[package]
+name = "orch-mcp"
+description = "orch for agents: Model Context Protocol tools over the session document, served by `orch mcp`"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+orch-io.workspace = true
+orch-pipeline = { workspace = true, default-features = false }
+orch-session.workspace = true
+# The MCP server (official Rust SDK): tools over stdio
+rmcp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

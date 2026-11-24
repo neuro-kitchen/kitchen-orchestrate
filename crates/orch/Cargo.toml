@@ -1,0 +1,20 @@
+[package]
+name = "orch"
+description = "The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance: the library in one crate (core types, operations, formats, pipelines, sessions)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+
+[features]
+default = []
+
+[dependencies]
+orch-core.workspace = true
+orch-ops.workspace = true
+orch-io.workspace = true
+orch-pipeline = { workspace = true, features = ["run"] }
+orch-session.workspace = true

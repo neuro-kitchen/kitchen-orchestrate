@@ -1,0 +1,25 @@
+[package]
+name = "orch-app"
+description = "The orch desktop app: the workbench (orch-app-core) with the plugins it is built with"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["runner"]
+# The domain inside the app (plugins/app/orch-app-runner)
+runner = ["dep:orch-app-runner"]
+
+[dependencies]
+orch-core.workspace = true
+orch-app-core.workspace = true
+orch-app-runner = { workspace = true, optional = true }
+orch-session.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+gpui-kit.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

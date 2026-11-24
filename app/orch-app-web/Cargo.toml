@@ -1,0 +1,26 @@
+[package]
+name = "orch-app-web"
+description = "The orch app in a browser tab: the entry point of the app core built for WebAssembly (build.sh makes the page)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Everything is for the browser; on other targets the crate is empty (so the workspace builds)
+[target.'cfg(target_family = "wasm")'.dependencies]
+# No compute runtime: the page draws, the engine worker (or a server) computes
+orch-app-core = { workspace = true, default-features = false }
+orch-app-runner.workspace = true
+orch-core.workspace = true
+orch-session.workspace = true
+gpui-kit.workspace = true
+wasm-bindgen.workspace = true
+web-sys = { workspace = true, features = ["Window"] }
+js-sys.workspace = true
+log = "0.4"

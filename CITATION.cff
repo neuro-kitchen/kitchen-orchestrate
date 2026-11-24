@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use orch in your work, please cite it as below."
+type: software
+title: "orch: The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance"
+abstract: >-
+  The glue of the neuro-kitchen tools: projects, pipelines of tools, automatic runs with provenance.
+authors:
+  - name: "Jesús Peñaloza"
+repository-code: "https://github.com/neuro-kitchen/kitchen-orchestrate"
+license:
+  - MIT
+  - Apache-2.0
+version: 0.0.1
+keywords:
+  - Rust
+  - Python

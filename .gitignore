@@ -26,7 +26,10 @@ data/
 *.svs
 *.ndpi
 playground/output/
-benchmarks/*/results/
+benchmarks/*/results/*
+# ...but committed benchmark results (JSON, figures) are kept
+!benchmarks/*/results/*.json
+!benchmarks/*/results/*.png
 
 # Secrets and credentials
 .env
@@ -57,6 +60,7 @@ secrets.yml
 .pypirc
 .cargo/credentials
 .cargo/credentials.toml
+# .cargo/config.toml is committed (aliases); local overrides go in the parent folder's
 .streamlit/secrets.toml
 *.kdbx
 
@@ -82,6 +86,8 @@ eggs/
 .eggs/
 sdist/
 wheels/
+# ...but the Python packages' wheel projects are source
+!bindings/python/wheels/
 share/python-wheels/
 *.egg-info/
 .installed.cfg
@@ -142,6 +148,9 @@ __marimo__/
 
 # Documentation builds
 docs/_build/
+docs/node_modules/
+docs/dist/
+docs/.astro/
 docs/api/python/site/
 /site
 
@@ -158,12 +167,15 @@ Thumbs.db
 tempCodeRunnerFile.py
 
 # Analysis outputs and model weights (never in git)
-*.lumen.zarr/
-*.pik.zarr/
-*.objects.json.gz
+*.orch.zarr/
 *.safetensors
 *.onnx
 *.h5
 *.ckpt
 *.pt
 *.pth
+
+# A server authority (its CA key, enrolled clients, pairing codes): never in git
+.orch-auth/
+# The release's binaries for the container image (--build-arg BINARIES=prebuilt)
+deploy/prebuilt/

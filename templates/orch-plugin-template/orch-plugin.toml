@@ -1,0 +1,14 @@
+# A orch plugin: what it provides. The app and `orch` read this file.
+name = "my-plugin"
+version = "0.1.0"
+description = "What the plugin adds, in one line"
+license = "MIT OR Apache-2.0"
+# The orch versions it was written for (semver requirement)
+orch = ">=0.0.1"
+
+[[ops]]
+name = "my_op"
+file = "ops/my_op.py"
+
+[[recipes]]
+file = "recipes/example.json"
