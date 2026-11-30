@@ -1,0 +1,15 @@
+[package]
+name = "orchestrate-viewmodels"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+orchestrate-model.workspace = true
+orchestrate-catalog.workspace = true
+orchestrate-executors.workspace = true
+orchestrate-runtime.workspace = true
+orchestrate-scheduler.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
