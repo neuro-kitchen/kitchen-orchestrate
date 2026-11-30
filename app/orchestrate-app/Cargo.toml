@@ -1,0 +1,18 @@
+[package]
+name = "orchestrate-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "orchestrate-app"
+path = "src/main.rs"
+
+[dependencies]
+orchestrate-runtime.workspace = true
+orchestrate-viewmodels.workspace = true
+orchestrate-views.workspace = true
+gpui-kit.workspace = true
+kitchen-ui.workspace = true
+anyhow.workspace = true

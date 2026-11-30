@@ -1,0 +1,17 @@
+[package]
+name = "orchestrate-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "orchestrate"
+path = "src/main.rs"
+
+[dependencies]
+orchestrate-model.workspace = true
+orchestrate-runtime.workspace = true
+orchestrate-backup.workspace = true
+clap.workspace = true
+anyhow.workspace = true
