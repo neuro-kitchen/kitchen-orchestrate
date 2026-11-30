@@ -1,0 +1,50 @@
+# kitchen-orchestrate's layers, checked by `cargo xtask check-layers` (kitchen decision 0018).
+# Lowest first: a crate may depend on crates in its own layer or below, never above.
+
+[project]
+name = "kitchen-orchestrate"
+prefix = "orchestrate"
+env_prefix = "ORCHESTRATE"
+gpu = false
+domain = "orchestrate"
+license = "MIT OR Apache-2.0"
+
+[build]
+exclude = ["orchestrate-views", "orchestrate-app"]
+profile = "validate"
+
+[[layers]]
+name = "libraries"
+crates = ["orchestrate-model", "orchestrate-catalog", "orchestrate-dataops", "orchestrate-backup"]
+forbid = ["gpui", "kitchen-ui", "kitchen-shell", "kitchen-views", "kitchen-pipeline", "kitchen-editor"]
+allow = ["kitchen-contract", "kitchen-compute"]
+
+[[layers]]
+name = "domain"
+crates = ["orchestrate-executors", "orchestrate-scheduler", "orchestrate-runtime"]
+forbid = ["gpui", "kitchen-ui", "kitchen-shell", "kitchen-views", "kitchen-pipeline", "kitchen-editor"]
+
+[[layers]]
+name = "viewmodels"
+crates = ["orchestrate-viewmodels"]
+forbid = ["gpui", "kitchen-ui", "kitchen-views", "kitchen-shell", "kitchen-pipeline", "kitchen-editor"]
+
+[[layers]]
+name = "views"
+crates = ["orchestrate-views"]
+forbid = ["orchestrate-runtime", "orchestrate-executors", "orchestrate-scheduler"]
+
+[[layers]]
+name = "frontends"
+crates = ["orchestrate-cli", "orchestrate-app"]
+
+[[layers]]
+name = "tools"
+crates = ["xtask"]
+
+[rules]
+forbidden = [
+    { crate = "polars", use = "orchestrate-dataops", allowed_in = ["orchestrate-dataops"] },
+    { crate = "rusqlite", use = "orchestrate-catalog", allowed_in = ["orchestrate-catalog"] },
+]
+isolated = []

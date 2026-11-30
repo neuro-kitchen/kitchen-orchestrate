@@ -1,0 +1,98 @@
+[workspace]
+resolver = "3"
+members = [
+    # ---- Pure libraries (lib/): zero GPUI, zero runtime coupling ----
+    "lib/orchestrate-model",
+    "lib/orchestrate-catalog",
+    "lib/orchestrate-dataops",
+    "lib/orchestrate-backup",
+
+    # ---- Domain execution & scheduling (domain/): headless, testable without GPUI ----
+    "domain/orchestrate-executors",
+    "domain/orchestrate-scheduler",
+    "domain/orchestrate-runtime",
+
+    # ---- Front ends (app/): strict MVVM (views never call runtime) ----
+    "app/orchestrate-viewmodels",
+    "app/orchestrate-views",
+    "app/orchestrate-app",
+    "app/orchestrate-cli",
+
+    # ---- Workspace tooling ----
+    "xtask",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.95"
+authors = ["jesusdpa1"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/neuro-kitchen/kitchen-orchestrate"
+homepage = "https://github.com/neuro-kitchen/kitchen-orchestrate"
+
+[workspace.dependencies]
+# ---- Workspace crates ----
+orchestrate-model = { path = "lib/orchestrate-model", version = "0.0.1" }
+orchestrate-catalog = { path = "lib/orchestrate-catalog", version = "0.0.1" }
+orchestrate-dataops = { path = "lib/orchestrate-dataops", version = "0.0.1" }
+orchestrate-backup = { path = "lib/orchestrate-backup", version = "0.0.1" }
+orchestrate-executors = { path = "domain/orchestrate-executors", version = "0.0.1" }
+orchestrate-scheduler = { path = "domain/orchestrate-scheduler", version = "0.0.1" }
+orchestrate-runtime = { path = "domain/orchestrate-runtime", version = "0.0.1" }
+orchestrate-viewmodels = { path = "app/orchestrate-viewmodels", version = "0.0.1" }
+orchestrate-views = { path = "app/orchestrate-views", version = "0.0.1" }
+
+# ---- Kitchen shared contract, runtime and interface (versions/v0.0.11) ----
+kitchen-contract = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-store = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-tools = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-client = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-editor = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
+
+# ---- Compute layer (kitchen-compute v0.0.1) ----
+kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen-compute", tag = "v0.0.1", default-features = false }
+
+# ---- Tables: Polars isolated strictly to orchestrate-dataops ----
+polars = { version = "0.55.2", default-features = false, features = ["lazy", "fmt", "csv", "parquet", "ipc", "dtype-slim"] }
+
+# ---- Embedded SQLite catalog isolated strictly to orchestrate-catalog ----
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# ---- File watcher & schedules ----
+notify = "8.0"
+cron = "0.15"
+
+# ---- UI (GPUI through gpui-kit, matching kitchen v0.0.11) ----
+gpui-kit = "0.11.0"
+
+# ---- Core utilities ----
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+thiserror = "2.0"
+anyhow = "1.0"
+sha2 = "0.10"
+clap = { version = "4.5", features = ["derive"] }
+jiff = "0.2"
+tempfile = "3.14"
+
+[profile.validate]
+inherits = "dev"
+opt-level = 1
+debug = 0
+incremental = false
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -167,3 +167,6 @@ tempCodeRunnerFile.py
 *.ckpt
 *.pt
 *.pth
+
+# Orchestrator runtime state
+.orchestrate/
