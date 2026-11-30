@@ -1,0 +1,17 @@
+[package]
+name = "orchestrate-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+orchestrate-model.workspace = true
+orchestrate-catalog.workspace = true
+orchestrate-dataops.workspace = true
+orchestrate-backup.workspace = true
+orchestrate-executors.workspace = true
+orchestrate-scheduler.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
