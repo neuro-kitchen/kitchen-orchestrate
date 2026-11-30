@@ -1,0 +1,17 @@
+[package]
+name = "orchestrate-scheduler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+orchestrate-model.workspace = true
+orchestrate-catalog.workspace = true
+orchestrate-dataops.workspace = true
+orchestrate-backup.workspace = true
+orchestrate-executors.workspace = true
+sha2.workspace = true
+jiff.workspace = true
+cron.workspace = true
+thiserror.workspace = true
