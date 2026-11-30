@@ -295,10 +295,15 @@ impl OrchestrateViewModel {
     /// Toggles a trigger (folder watch or cron schedule) and persists `project.toml`.
     pub fn toggle_trigger(&mut self, trigger_id: &str) {
         let Some(proj) = self.active_project.as_mut() else { return };
-        if let Some(t) = proj.manifest.triggers.iter_mut().find(|t| t.id == trigger_id) {
+        let msg = if let Some(t) = proj.manifest.triggers.iter_mut().find(|t| t.id == trigger_id) {
             t.enabled = !t.enabled;
+            Some(format!("{} {}", t.label, if t.enabled { "enabled" } else { "disabled" }))
+        } else {
+            None
+        };
+        if let Some(m) = msg {
             let _ = proj.manifest.save(&proj.paths.manifest);
-            self.status = format!("{} {}", t.label, if t.enabled { "enabled" } else { "disabled" });
+            self.status = m;
         }
     }
 

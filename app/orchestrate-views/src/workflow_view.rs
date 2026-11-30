@@ -3,7 +3,7 @@
 //! inspector, and collapsible bottom Runs & Logs drawer.
 
 use gpui::assets::IconName;
-use gpui::component::button::{Button, ButtonVariants as _};
+use gpui::component::button::Button;
 use gpui::component::{Icon, Sizable as _, h_flex, v_flex};
 use gpui::{
     Context, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Render,

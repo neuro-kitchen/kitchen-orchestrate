@@ -17,8 +17,9 @@ use std::path::PathBuf;
 use gpui::assets::IconName;
 use gpui::component::{Icon, Sizable as _, h_flex};
 use gpui::{
-    AnyWindowHandle, App, AppContext as _, Entity, FontWeight, IntoElement, ParentElement as _,
-    Styled as _, Window, WindowOptions, div, px,
+    AnyWindowHandle, App, AppContext as _, Entity, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window,
+    WindowOptions, div, px,
 };
 use kitchen_shell::{
     CommandSpec, FileKind, MenuItem, OpenSpec, Registry, Shell, ShellSpec, WorkspaceSpec,
@@ -201,11 +202,11 @@ pub fn open_shell(vm: OrchestrateViewModel, options: WindowOptions, cx: &mut App
                 let e = *e;
                 let _ = shell_w.update(cx, |s, cx| match e {
                     WorkbenchEvent::OpenProjectPicker => s.open_picker(window, cx),
-                    WorkbenchEvent::ShowProjects => s.set_workspace("projects", cx),
-                    WorkbenchEvent::ShowWorkflow => s.set_workspace("workflow", cx),
-                    WorkbenchEvent::ShowDataExplorer => s.set_workspace("explorer", cx),
-                    WorkbenchEvent::ShowArtifacts => s.set_workspace("artifacts", cx),
-                    WorkbenchEvent::ShowContainers => s.set_workspace("containers", cx),
+                    WorkbenchEvent::ShowProjects => { s.set_workspace("projects", cx); }
+                    WorkbenchEvent::ShowWorkflow => { s.set_workspace("workflow", cx); }
+                    WorkbenchEvent::ShowDataExplorer => { s.set_workspace("explorer", cx); }
+                    WorkbenchEvent::ShowArtifacts => { s.set_workspace("artifacts", cx); }
+                    WorkbenchEvent::ShowContainers => { s.set_workspace("containers", cx); }
                 });
             })
             .detach();

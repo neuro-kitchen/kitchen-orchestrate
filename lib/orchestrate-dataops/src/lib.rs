@@ -106,29 +106,33 @@ pub fn run_data_ops(
                 // Already merged across input_dir above
             }
             DataOpStep::JoinMetadata { columns, .. } => {
-                if let Ok(fn_col) = df.column("file_name") {
+                let file_names: Option<Vec<String>> = df.column("file_name").ok().map(|fn_col| {
                     let s = fn_col.as_materialized_series();
-                    let n = df.height();
+                    (0..df.height())
+                        .map(|i| match s.get(i) {
+                            Ok(AnyValue::String(st)) => st.to_string(),
+                            Ok(AnyValue::StringOwned(st)) => st.to_string(),
+                            _ => String::new(),
+                        })
+                        .collect()
+                });
+                if let Some(fnames) = file_names {
                     for meta_col in columns {
                         if df.column(meta_col).is_ok() {
                             continue;
                         }
-                        let mut vals = Vec::with_capacity(n);
-                        for i in 0..n {
-                            let fname = match s.get(i) {
-                                Ok(AnyValue::String(st)) => st.to_string(),
-                                Ok(AnyValue::StringOwned(st)) => st.to_string(),
-                                _ => String::new(),
-                            };
-                            let found = catalog_files.iter().find(|f| f.file_name == fname);
-                            let v = match (meta_col.as_str(), found) {
-                                ("subject", Some(f)) => f.subject.clone(),
-                                ("genotype", Some(f)) => f.genotype.clone(),
-                                ("session", Some(f)) => f.session.clone(),
-                                _ => String::new(),
-                            };
-                            vals.push(v);
-                        }
+                        let vals: Vec<String> = fnames
+                            .iter()
+                            .map(|fname| {
+                                let found = catalog_files.iter().find(|f| &f.file_name == fname);
+                                match (meta_col.as_str(), found) {
+                                    ("subject", Some(f)) => f.subject.clone(),
+                                    ("genotype", Some(f)) => f.genotype.clone(),
+                                    ("session", Some(f)) => f.session.clone(),
+                                    _ => String::new(),
+                                }
+                            })
+                            .collect();
                         df.with_column(Column::new(meta_col.as_str().into(), vals))?;
                     }
                 }

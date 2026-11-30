@@ -11,7 +11,7 @@ pub use chain::{
     TriggerKind, TriggerSpec,
 };
 pub use config::{InstalledApp, LocalConfig};
-pub use container::{ContainerInfo, ContainerState, ExecutorKind, ImageInfo, VolumeStats};
+pub use container::{ContainerInfo, ContainerState, ExecutorKind, ImageInfo, VolumeStats, kitchen_app_images};
 pub use project::{DataType, FileRecord, ProjectManifest, ProjectPaths, scaffold_project};
 
 use thiserror::Error;

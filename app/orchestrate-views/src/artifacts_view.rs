@@ -1,7 +1,7 @@
 //! Versioned Artifacts & Provenance view (plots, JSON results, merged Parquet, rustic snapshots).
 
 use gpui::component::{h_flex, v_flex};
-use gpui::{Context, FontWeight, IntoElement, ParentElement as _, Render, Styled as _, Window, div, px};
+use gpui::{Context, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px};
 use kitchen_ui::theme::{self, color};
 use orchestrate_viewmodels::{RunState, VolumeStats};
 

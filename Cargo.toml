@@ -26,10 +26,8 @@ members = [
 version = "0.0.1"
 edition = "2024"
 rust-version = "1.95"
-authors = ["jesusdpa1"]
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/neuro-kitchen/kitchen-orchestrate"
-homepage = "https://github.com/neuro-kitchen/kitchen-orchestrate"
+publish = false
 
 [workspace.dependencies]
 # ---- Workspace crates ----
@@ -45,16 +43,10 @@ orchestrate-views = { path = "app/orchestrate-views", version = "0.0.1" }
 
 # ---- Kitchen shared contract, runtime and interface (versions/v0.0.11) ----
 kitchen-contract = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
-kitchen-store = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
-kitchen-tools = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
-kitchen-client = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
 kitchen-ui = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
 kitchen-editor = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
 kitchen-shell = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
 kitchen-pipeline = { git = "https://github.com/neuro-kitchen/kitchen", branch = "versions/v0.0.11" }
-
-# ---- Compute layer (kitchen-compute v0.0.1) ----
-kitchen-compute = { git = "https://github.com/neuro-kitchen/kitchen-compute", tag = "v0.0.1", default-features = false }
 
 # ---- Tables: Polars isolated strictly to orchestrate-dataops ----
 polars = { version = "0.55.2", default-features = false, features = ["lazy", "fmt", "csv", "parquet", "ipc", "dtype-slim"] }
@@ -62,8 +54,7 @@ polars = { version = "0.55.2", default-features = false, features = ["lazy", "fm
 # ---- Embedded SQLite catalog isolated strictly to orchestrate-catalog ----
 rusqlite = { version = "0.32", features = ["bundled"] }
 
-# ---- File watcher & schedules ----
-notify = "8.0"
+# ---- Schedules ----
 cron = "0.15"
 
 # ---- UI (GPUI through gpui-kit, matching kitchen v0.0.11) ----
