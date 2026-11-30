@@ -1,0 +1,16 @@
+[package]
+name = "orchestrate-views"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+orchestrate-viewmodels.workspace = true
+gpui-kit.workspace = true
+kitchen-ui.workspace = true
+kitchen-shell.workspace = true
+kitchen-editor.workspace = true
+kitchen-pipeline.workspace = true
+kitchen-contract.workspace = true
+serde_json.workspace = true
