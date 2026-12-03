@@ -170,3 +170,6 @@ tempCodeRunnerFile.py
 
 # Orchestrator runtime state
 .orchestrate/
+
+# The app's "Create sample project" button writes it in the current folder
+/sample-cohort-2026/
